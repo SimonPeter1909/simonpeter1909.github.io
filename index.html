@@ -236,6 +236,10 @@ a { color: inherit; }
 .side { margin-top: 22px; padding-top: 16px; border-top: 1px dashed var(--line); font-size: 14.5px; color: var(--muted); max-width: 40em; }
 .side b { color: var(--ink); }
 
+/* touch screens: let the browser scroll the roles natively (JS gesture hijacking is unreliable on touch) */
+@media (pointer: coarse) {
+  .rungs { overflow-y: auto; overscroll-behavior-y: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: y proximity; touch-action: pan-y; }
+}
 @media (max-width: 860px) {
   .climb { grid-template-columns: 74px minmax(0, 1fr); gap: 16px; }
   .rail-box { border-radius: 14px; }
@@ -942,8 +946,9 @@ footer { border-top: 1px solid var(--line); padding-block: 22px 32px; display: f
   }, { passive: false });
   let ty = null, tDone = false;
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; tDone = false; }, { passive: true });
+  const touchNative = matchMedia('(pointer: coarse)').matches;
   addEventListener('touchmove', e => {
-    if (ty == null) return;
+    if (touchNative || ty == null) return;
     const dy = ty - e.touches[0].clientY, dir = Math.sign(dy);
     if (!dir) return;
     const vp = viewport(), off = climbOffset();
